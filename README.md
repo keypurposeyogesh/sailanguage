@@ -79,10 +79,7 @@ profile card.
 
 1. **Title** — logo, title, institute, date, total students assessed.
 2. **Overview** — five KPI cards that count up from zero, a pass/fail bar and average by course.
-3. **Course league table** — every course, listed **A–Z**, as an animated bar race. The number
-   in front of each row is its **rank by average %**, so the ordering is easy to scan while the
-   standings are still there to read; the top-ranked course gets a 🏆 wherever it falls in the
-   alphabet, and the line underneath names the real leader. The table reshapes itself to however many courses the sheet holds: one column up to
+3. **Course league table** — every course, listed **A–Z**, with consecutive row numbers and animated bars. A trophy marks the course with the highest average. The table reshapes itself to however many courses the sheet holds: one column up to
    12, two up to 24, three beyond that. Once it splits into columns the bar moves *behind* each
    row as a proportional wash, which leaves the full course name room to be read — no
    "COMMERCE SECT…". The student count is dropped at that point; it is on the Courses tiles and

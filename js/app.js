@@ -698,13 +698,13 @@ var RENDER = {
       var hi = Math.max.apply(null, ranked.map(function (g) { return g.avg; })) || 100;
       var L = raceLayout(gs.length);
       return '<h2 class="slide-h">' + esc(G()) + ' league table' +
-             '<span class="slide-h-sub">A\u2013Z &middot; the number is the rank by average %' +
+             '<span class="slide-h-sub">A\u2013Z &middot; trophy for highest average %' +
              (L.cols > 1 ? ' &middot; ' + gs.length + ' ' + esc(Gs().toLowerCase()) : '') +
              '</span></h2>' +
              '<div class="race ' + L.cls + '" style="' + L.style + '">' + gs.map(function (g, i) {
         return '<div class="race-row' + (g.rank === 1 ? ' lead' : '') + '" data-group="' + esc(g.key) + '" tabindex="0">' +
-          '<div class="race-rank">' + (g.rank === 1 ? '<span class="crown">\uD83C\uDFC6</span>' : g.rank) + '</div>' +
-          '<div class="race-name">' + esc(g.key) + '</div>' +
+          '<div class="race-rank">' + (i + 1) + '</div>' +
+          '<div class="race-name">' + esc(g.key) + (g.rank === 1 ? ' <span class="crown">\uD83C\uDFC6</span>' : '') + '</div>' +
           '<div class="race-track">' +
             '<div class="race-bar" style="width:0%" data-w="' + (g.avg / hi * 100) + '"></div>' +
           '</div>' +
