@@ -269,6 +269,7 @@ function topics(canvas, list, passMark) {
 /* Small group-average bars for the overview slide. */
 function groupAvg(canvas, groups, onPick) {
   var ok = cssVar('--brand-1', '#21479B'), lead = cssVar('--lead', '#D4A017');
+  var rowFont = Math.max(10, Math.min(19, Math.floor((canvas.parentElement.offsetHeight - 24) / Math.max(1, groups.length) * 0.85)));
   return mount(canvas, base({
     type: 'bar',
     data: {
@@ -284,11 +285,11 @@ function groupAvg(canvas, groups, onPick) {
       onClick: pick(onPick, function (i) { return i; }),
       onHover: hoverCursor(onPick),
       layout: { padding: { right: 90 } },
-      plugins: { valueLabels: { size: 20, format: pc } },
+      plugins: { valueLabels: { size: rowFont, format: pc } },
       scales: {
         x: { display: false, min: 0, max: 100, grid: { display: false } },
         y: { grid: { display: false }, ticks: { color: cssVar('--ink', '#13203B'),
-             font: { size: 19, weight: '600' } } }
+             autoSkip: false, font: { size: rowFont, weight: '600' } } }
       }
     },
     plugins: [valueLabels]
