@@ -981,15 +981,72 @@ var RENDER = {
         '<div class="thanks-right">' +
           '<h1>Thank you</h1>' +
           '<h2>Questions?</h2>' +
-          '<button class="btn btn-primary btn-lg to-start" data-to-start>' +
+          '<div class="student-export">' +
+            '<h3>Student results</h3>' +
+            '<label>Students<select name="scope"><option value="all">All students</option>' +
+              '<option value="fail">Failed (below ' + c.passMark + '%)</option>' +
+              '<option value="range">Custom score range</option></select></label>' +
+            '<label>Sort by score<select name="order"><option value="high">Highest first</option>' +
+              '<option value="low">Lowest first</option></select></label>' +
+            '<label hidden>From (%)<input type="number" name="min" min="0" max="100" step="any" value="30"></label>' +
+            '<label hidden>To (%)<input type="number" name="max" min="0" max="100" step="any" value="40"></label>' +
+            '<output aria-live="polite"></output><button class="btn btn-primary">Download Excel</button>' +
+          '</div>' +
+          '<button class="btn btn-ghost btn-lg to-start" data-to-start>' +
             '\u2302&nbsp; Back to the start</button>' +
           '<div class="title-hint">or press &rarr; once more</div>' +
         '</div>' +
         '</div>';
     },
-    after: function (c, host) { runCounters(host); }
+    after: function (c, host) {
+      runCounters(host);
+      bindStudentExport(c, $('.student-export', host));
+    }
   }
 };
+
+function bindStudentExport(c, box) {
+  var scope = $('select[name=scope]', box), order = $('select[name=order]', box);
+  var min = $('input[name=min]', box), max = $('input[name=max]', box);
+  var button = $('button', box), status = $('output', box);
+  function update() {
+    var range = scope.value === 'range';
+    min.parentNode.hidden = max.parentNode.hidden = !range;
+    var lo = min.valueAsNumber, hi = max.valueAsNumber;
+    var invalid = range && !(lo >= 0 && lo <= hi && hi <= 100);
+    var rows = c.rows.filter(function (r) {
+      if (scope.value === 'fail') return r.pct < c.passMark;
+      return !range || (!invalid && r.pct >= lo && r.pct <= hi);
+    });
+    button.disabled = !rows.length;
+    status.textContent = invalid ? 'Enter a valid range from 0 to 100.' :
+      rows.length + (rows.length === 1 ? ' student' : ' students') +
+      (range ? ' (both limits included)' : '');
+    return rows;
+  }
+  box.addEventListener('input', update);
+  box.addEventListener('change', update);
+  button.onclick = function () {
+    var rows = update();
+    if (!rows.length) return;
+    rows.sort(function (a, b) { return order.value === 'low' ? a.pct - b.pct : b.pct - a.pct; });
+    var data = studentTable(rows);
+    data[0].push('Result', 'Pass mark (%)');
+    rows.forEach(function (r, i) { data[i + 1].push(r.pct < c.passMark ? 'Fail' : 'Pass', c.passMark); });
+    var sheet = XLSX.utils.aoa_to_sheet(data);
+    sheet['!autofilter'] = { ref: sheet['!ref'] };
+    sheet['!cols'] = data[0].map(function (label, i) {
+      return { wch: data.reduce(function (width, row) {
+        return Math.min(55, Math.max(width, String(row[i]).length + 4));
+      }, 12) };
+    });
+    var book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, sheet, 'Students');
+    var group = scope.value === 'range' ? min.value + '-to-' + max.value : scope.value;
+    XLSX.writeFile(book, slugify(S.settings.title) + '-' + group + '-' + order.value + '-first-' + stamp() + '.xlsx');
+  };
+  update();
+}
 
 /* ---------------- fitting many courses onto one slide ----------------
    Both the league table and the course tiles have to hold whatever number
@@ -1393,14 +1450,23 @@ function activeFilterText() {
 function exportCsv() {
   var rows = filtered();
   if (!rows.length) { toast('Nothing to export with the current filters.'); return; }
+  var lines = studentTable(Agg.ranked(rows));
+  downloadCsv(lines);
+}
+
+function studentTable(rows) {
   var head = [G(), P(), 'Student Name', 'Class', 'Mark', 'Max Mark', 'Percentage']
     .concat(S.topics.map(function (t) { return t.label + ' (' + t.max + ')'; }));
   var lines = [head];
-  Agg.ranked(rows).forEach(function (r) {
+  rows.forEach(function (r) {
     var line = [r.dept, r.college, r.student, r.cls || '', r.mark, r.max, r.pct];
     S.topics.forEach(function (t) { line.push(r.topics && r.topics[t.key] != null ? r.topics[t.key] : ''); });
     lines.push(line);
   });
+  return lines;
+}
+
+function downloadCsv(lines) {
   var csv = lines.map(function (l) {
     return l.map(function (v) {
       v = String(v == null ? '' : v);
@@ -1409,7 +1475,7 @@ function exportCsv() {
   }).join('\r\n');
   var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
   download(blob, slugify(S.settings.title) + '-' + stamp() + '.csv');
-  toast(rows.length + ' rows exported to CSV');
+  toast((lines.length - 1) + ' rows exported to CSV');
 }
 
 function slugify(s) {
@@ -1757,6 +1823,7 @@ function wireKeys() {
     var t = e.target;
     var typing = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
     if (typing && e.key !== 'Escape') return;
+    if (t && t.closest && t.closest('.student-export button') && (e.key === 'Enter' || e.key === ' ')) return;
     if (!$('#modal').hidden) return;
 
     var blank = $('#blankScreen');

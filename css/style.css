@@ -957,3 +957,20 @@ body[data-mode="setup"] .deck { display: none; }
 .gr-count   { text-align: right; white-space: nowrap; }
 .gr-count b { font-size: 38px; font-weight: 800; letter-spacing: -.02em; }
 .gr-count i { font-size: 21px; font-style: normal; color: var(--ink-soft); margin-left: 8px; }
+.student-export {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px;
+  width: 100%; max-width: 770px; padding: 26px; margin-top: 16px;
+  text-align: left; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--radius); font-size: 23px; align-items: center;
+}
+.student-export h3 { grid-column: 1 / -1; font-size: 30px; }
+.student-export label { min-width: 0; font-weight: 600; }
+.student-export select, .student-export input {
+  display: block; width: 100%; margin-top: 6px; padding: 10px;
+  font: inherit; font-weight: 400; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--ink-soft); border-radius: 8px;
+}
+.student-export output { color: var(--ink-soft); }
+.student-export .btn { font-size: 25px; padding: 14px; }
+.thanks-right .to-start { margin-top: 10px; font-size: 24px; padding: 12px 24px; }
+body.exporting .student-export { display: none; }
